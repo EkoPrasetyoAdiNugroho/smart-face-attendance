@@ -2,7 +2,7 @@
 
 Kiosk absensi wajah untuk AI Connect Makassar, dibangun dengan FastAPI, HTML/CSS/JavaScript, YuNet + SFace ONNX, dan integrasi opsional Apilogy BigVision serta Google Sheets.
 
-Halaman `/` adalah kiosk publik untuk scan; `/admin` adalah ruang pengelolaan yang memerlukan password admin. Rilis kode ini tidak melakukan deployment. Keamanan produksi juga bergantung pada konfigurasi secret, akses kamera, serta izin Google Sheet—lihat [dokumen keamanan](docs/SECURITY.md).
+Halaman `/` adalah kiosk publik untuk scan; `/admin` adalah ruang pengelolaan yang memerlukan password admin. Production: https://smart-face-attendance-sage.vercel.app. Keamanan produksi juga bergantung pada konfigurasi secret, akses kamera, serta izin Google Sheet—lihat [dokumen keamanan](docs/SECURITY.md) dan [deployment](docs/DEPLOYMENT.md).
 
 ## Menjalankan lokal
 

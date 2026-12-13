@@ -209,4 +209,4 @@ npx vercel deploy --prod
 - Cookie admin bersifat stateless, berlaku 8 jam; batas percobaan login dan scan juga lokal per instance.
 - Integrasi pihak ketiga, kualitas model, pencahayaan, variasi kamera, dan pengaturan Sheet memengaruhi hasil.
 - Satu wajah per frame; bila ada beberapa wajah, detektor memilih wajah dengan skor area × confidence tertinggi.
-- Rilis repositori tidak mengubah deployment produksi. Kode yang sedang berjalan di layanan hosting dapat berbeda dari branch ini.
+- Production di URL di atas dideploy manual dengan `npx vercel deploy --prod`; repo GitHub belum terhubung ke Vercel, jadi push tidak otomatis mengubah production.

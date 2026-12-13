@@ -26,7 +26,7 @@ Dokumen ini menjelaskan kontrol yang ada dan risiko yang masih harus dikelola. I
 
 ### Tindakan wajib sebelum penggunaan produksi
 
-Kredensial Apilogy dan URL Apps Script pernah muncul di output terminal selama pengerjaan terdahulu. Anggap kredensial itu sudah terpapar: rotasi API key Apilogy, buat URL deployment Apps Script baru, perbarui token `WEBHOOK_TOKEN` di Apps Script dan konfigurasi aplikasi, lalu set `ADMIN_PASSWORD` kuat di secret store. Jangan memakai nilai lama. Perubahan dan push source ini tidak melakukan deployment produksi maupun rotasi kredensial.
+Kredensial Apilogy dan URL Apps Script pernah muncul di output terminal selama pengerjaan terdahulu, dan versi production sebelum 13 Desember 2026 membuka `/api/settings` serta `/api/employees` tanpa login sehingga URL webhook Apps Script sempat terbaca publik. Anggap kredensial itu sudah terpapar: rotasi API key Apilogy, buat URL deployment Apps Script baru, isi Script Property `WEBHOOK_TOKEN` dengan nilai yang sama seperti `SHEETS_WEBHOOK_TOKEN`, dan perbarui konfigurasi aplikasi. Versi aman sudah dideploy dengan `ADMIN_PASSWORD` acak; deploy itu menutup endpoint admin tetapi tidak merotasi kredensial lama.
 
 ## Penanganan insiden
 
