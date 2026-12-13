@@ -383,6 +383,19 @@ class AttendanceService:
             }
 
         face = faces[0]
+        frame_w, frame_h = face.image_size
+        short_side = min(frame_w, frame_h)
+        if short_side and face.bbox[3] / short_side < float(self.settings.min_face_ratio):
+            # Wajah kecil di frame = berdiri terlalu jauh; akurasi turun, jadi tolak sebelum memanggil Apilogy.
+            self._pending_streak = None
+            return {
+                "face_detected": True,
+                "recognized": False,
+                "too_far": True,
+                "bbox": list(face.bbox),
+                "detector": face.detector,
+                "message": "Wajah terlalu jauh dari kamera. Mendekat sampai wajah mengisi oval.",
+            }
         if face.blur_score < self.settings.min_blur_score:
             self._pending_streak = None
             return {

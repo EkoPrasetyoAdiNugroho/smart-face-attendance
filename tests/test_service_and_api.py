@@ -22,17 +22,59 @@ def _make_non_face_bytes() -> bytes:
 
 
 def _make_webcam_frame(photo_path: Path, angle: float = 6.0) -> bytes:
+    # Jarak kiosk normal: wajah sekitar 23% dari tinggi frame (di atas batas MIN_FACE_RATIO 20%).
     img = cv2.imread(str(photo_path))
     assert img is not None
     h, w = img.shape[:2]
     mat = cv2.getRotationMatrix2D((w / 2, h / 2), angle, 0.96)
     rotated = cv2.warpAffine(img, mat, (w, h), borderMode=cv2.BORDER_REPLICATE)
     canvas = np.full((480, 640, 3), 205, dtype=np.uint8)
-    resized = cv2.resize(rotated, (210, 210), interpolation=cv2.INTER_AREA)
-    canvas[135:345, 215:425] = resized
+    resized = cv2.resize(rotated, (320, 320), interpolation=cv2.INTER_AREA)
+    canvas[80:400, 160:480] = resized
     ok, buf = cv2.imencode(".jpg", canvas, [int(cv2.IMWRITE_JPEG_QUALITY), 80])
     assert ok
     return buf.tobytes()
+
+
+def _make_far_frame(photo_path: Path) -> bytes:
+    # Orang berdiri jauh: wajah hanya sekitar 13% dari tinggi frame 1280x720.
+    img = cv2.imread(str(photo_path))
+    assert img is not None
+    canvas = np.full((720, 1280, 3), 205, dtype=np.uint8)
+    canvas[300:560, 510:770] = cv2.resize(img, (260, 260), interpolation=cv2.INTER_AREA)
+    ok, buf = cv2.imencode(".jpg", canvas, [int(cv2.IMWRITE_JPEG_QUALITY), 85])
+    assert ok
+    return buf.tobytes()
+
+
+def test_scan_rejects_face_too_far_before_recognition(tmp_path: Path):
+    from src.service import AttendanceService
+
+    outbound = []
+
+    def record(request: httpx.Request) -> httpx.Response:
+        outbound.append(str(request.url))
+        return httpx.Response(500, json={"error": "must not be called for a far face"})
+
+    svc = AttendanceService(
+        base_dir=tmp_path,
+        enable_yolo=False,
+        apilogy_transport=httpx.MockTransport(record),
+        sheets_transport=httpx.MockTransport(record),
+    )
+    svc.update_settings({"recognition_mode": "hybrid_apilogy", "apilogy_api_key": "k", "sheets_mode": "local_only"})
+    svc.enroll_employee("Eko Prasetyo", (PHOTOS_DIR / "EKOP-001.jpg").read_bytes(), employee_id="EKOP-001")
+
+    far = svc.scan_frame(_make_far_frame(PHOTOS_DIR / "EKOP-001.jpg"))
+    assert far["face_detected"] is True
+    assert far["too_far"] is True
+    assert far["recognized"] is False
+    assert "terlalu jauh" in far["message"]
+    assert outbound == []
+
+    svc.update_settings({"min_face_ratio": 0.1})
+    near_enough = svc.scan_frame(_make_far_frame(PHOTOS_DIR / "EKOP-001.jpg"))
+    assert "too_far" not in near_enough
 
 
 def test_enrollment_rejects_non_face_upload(tmp_path: Path):

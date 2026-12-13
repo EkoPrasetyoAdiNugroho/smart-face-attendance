@@ -37,7 +37,7 @@ Pengguna:
 
 ```
 Kamera browser
-  -> Gate 1  YuNet: ada wajah? cukup besar & tidak buram?        (lokal, gratis)
+  -> Gate 1  YuNet: ada wajah? cukup dekat (MIN_FACE_RATIO) & tidak buram?  (lokal, gratis)
   -> Gate 1b SFace: cari 2 kandidat karyawan terdekat (cosine)   (lokal, gratis)
   -> Gate 2  Cooldown: sudah absen < 60 detik lalu? -> tampilkan "sudah Hadir"
   -> Gate 3  Stabilisasi: kandidat sama 2 frame berturut-turut?
@@ -130,6 +130,7 @@ Semua endpoint admin selain login/session/logout memerlukan cookie sesi atau tok
 | `CONFIRM_FRAMES` | `2` | Jumlah frame stabil sebelum memanggil Apilogy |
 | `COOLDOWN_SECONDS` | `60` | Jeda sebelum karyawan yang sama dicek ulang |
 | `MIN_FACE_SIZE` / `MIN_BLUR_SCORE` | `48` / `18.0` | Syarat minimum ukuran dan ketajaman wajah lokal |
+| `MIN_FACE_RATIO` | `0.2` | Tinggi wajah minimal terhadap sisi pendek frame scan. Di bawahnya scan ditolak sebagai "terlalu jauh" sebelum memanggil Apilogy, dan oval di kiosk berubah kuning |
 | `ENABLE_YOLO` | `false` | Aktifkan detektor YOLO tambahan; tidak diperlukan untuk jalur YuNet/SFace |
 | `YOLO_MODEL_PATH` | `yolov8n.pt` | Lokasi model YOLO bila diaktifkan; model `.pt` tidak disertakan dalam repo |
 | `YUNET_MODEL_PATH` | `models/face_detection_yunet_2023mar.onnx` | Path model YuNet |
@@ -201,6 +202,7 @@ npx vercel deploy --prod
 | Selalu "DITOLAK" (spoof) | Pencahayaan terlalu gelap atau backlight. Jangan memakai foto/layar. |
 | Sheet tidak terisi | Cek `SHEETS_WEBHOOK_URL`, akses Web App = Anyone, dan nama karyawan di header `Daftar Hadir`. |
 | Kamera tidak muncul | Browser butuh HTTPS (Vercel sudah) dan izin kamera. |
+| Oval kuning, "Wajah terlalu jauh" | Karyawan berdiri terlalu jauh. Maju sampai wajah mengisi oval (sekitar satu lengan dari kamera). |
 
 ## 12. Batasan
 
@@ -209,4 +211,4 @@ npx vercel deploy --prod
 - Cookie admin bersifat stateless, berlaku 8 jam; batas percobaan login dan scan juga lokal per instance.
 - Integrasi pihak ketiga, kualitas model, pencahayaan, variasi kamera, dan pengaturan Sheet memengaruhi hasil.
 - Satu wajah per frame; bila ada beberapa wajah, detektor memilih wajah dengan skor area × confidence tertinggi.
-- Production di URL di atas dideploy manual dengan `npx vercel deploy --prod`; repo GitHub belum terhubung ke Vercel, jadi push tidak otomatis mengubah production.
+- Production di URL di atas otomatis diperbarui setiap push ke branch `main` di repo GitHub privat yang terhubung ke Vercel.

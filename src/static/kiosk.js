@@ -12,10 +12,26 @@ const resultMessage = document.getElementById("resultMessage");
 const resultIcon = document.getElementById("resultIcon");
 const attendanceRecord = document.getElementById("attendanceRecord");
 const syncMessage = document.getElementById("syncMessage");
+const faceGuide = document.getElementById("faceGuide");
+const guideHint = document.getElementById("guideHint");
+
+const GUIDE_HINTS = {
+  idle: "Dekatkan wajah sampai mengisi oval",
+  far: "Terlalu jauh — mendekat ke kamera",
+  ok: "Kehadiran tercatat",
+};
 
 let cameraStream = null;
 let scanTimer = null;
 let scanInFlight = false;
+
+function setGuide(state) {
+  faceGuide.classList.toggle("is-far", state === "far");
+  faceGuide.classList.toggle("is-ok", state === "ok");
+  guideHint.classList.toggle("is-far", state === "far");
+  guideHint.classList.toggle("is-ok", state === "ok");
+  guideHint.textContent = GUIDE_HINTS[state] || GUIDE_HINTS.idle;
+}
 
 function updateTime() {
   const now = new Intl.DateTimeFormat("id-ID", {
@@ -118,13 +134,20 @@ async function scanNow() {
 
     if (result.recognized && result.employee) {
       showAttendance(result);
+      setGuide("ok");
+      setCameraState("Kamera aktif", true);
+    } else if (result.too_far) {
+      setGuide("far");
+      setResult("notice", "Wajah terlalu jauh", result.message || "Mendekat sampai wajah mengisi oval, lalu coba lagi.");
       setCameraState("Kamera aktif", true);
     } else {
+      setGuide("idle");
       const title = result.face_detected ? "Wajah belum terverifikasi" : "Wajah belum terlihat";
       setResult("notice", title, result.message || "Atur posisi wajah dan coba lagi.");
       setCameraState("Kamera aktif", true);
     }
   } catch (error) {
+    setGuide("idle");
     setResult("error", "Pemeriksaan gagal", error.message || "Tidak dapat menghubungi layanan absensi.");
     setCameraState(cameraStream ? "Kamera aktif" : "Kamera mati", Boolean(cameraStream));
   } finally {
@@ -178,6 +201,7 @@ async function startCamera() {
     video.srcObject = cameraStream;
     await video.play();
     cameraPlaceholder.classList.add("hidden");
+    setGuide("idle");
     btnCamera.textContent = "Matikan kamera";
     btnScan.disabled = false;
     autoScan.disabled = false;

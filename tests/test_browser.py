@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
@@ -41,7 +42,8 @@ def _wait_for_server(url: str, process: subprocess.Popen) -> None:
     raise RuntimeError("Test server did not become ready")
 
 
-def test_admin_and_kiosk_browser_flows(tmp_path: Path):
+@contextmanager
+def _running_server(tmp_path: Path):
     port = _free_port()
     base_url = f"http://127.0.0.1:{port}"
     env = os.environ.copy()
@@ -78,6 +80,74 @@ def test_admin_and_kiosk_browser_flows(tmp_path: Path):
     )
     try:
         _wait_for_server(f"{base_url}/api/health", process)
+        yield base_url
+    finally:
+        process.terminate()
+        try:
+            process.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait(timeout=10)
+
+
+def _write_y4m(path: Path, frame_bgr: np.ndarray, frames: int = 15) -> None:
+    """Video mentah untuk kamera palsu Chromium (--use-file-for-fake-video-capture)."""
+    height, width = frame_bgr.shape[:2]
+    yuv = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2YUV_I420).tobytes()
+    with path.open("wb") as handle:
+        handle.write(f"YUV4MPEG2 W{width} H{height} F15:1 Ip A1:1\n".encode())
+        for _ in range(frames):
+            handle.write(b"FRAME\n")
+            handle.write(yuv)
+
+
+def test_kiosk_oval_guide_warns_when_face_is_too_far(tmp_path: Path):
+    far_frame = np.full((720, 1280, 3), 205, dtype=np.uint8)
+    face = cv2.imread(str(FACE_FIXTURE))
+    far_frame[300:560, 510:770] = cv2.resize(face, (260, 260), interpolation=cv2.INTER_AREA)
+    video_file = tmp_path / "far-face.y4m"
+    _write_y4m(video_file, far_frame)
+
+    with _running_server(tmp_path) as base_url, sync_playwright() as playwright:
+        browser = playwright.chromium.launch(
+            headless=True,
+            args=[
+                "--use-fake-ui-for-media-stream",
+                "--use-fake-device-for-media-stream",
+                f"--use-file-for-fake-video-capture={video_file}",
+            ],
+        )
+        try:
+            context = browser.new_context(viewport={"width": 1280, "height": 900}, permissions=["camera"])
+            page = context.new_page()
+            page_errors: list[str] = []
+            page.on("pageerror", lambda error: page_errors.append(str(error)))
+            page.goto(base_url, wait_until="networkidle")
+            guide = page.locator("#faceGuide")
+            hint = page.locator("#guideHint")
+            assert not guide.is_visible()
+
+            page.get_by_role("button", name="Nyalakan kamera").click()
+            page.get_by_role("button", name="Matikan kamera").wait_for()
+            deadline = time.monotonic() + 10
+            while page.evaluate("document.getElementById('cameraVideo').readyState") < 2:
+                assert time.monotonic() < deadline, "fake camera never produced a frame"
+                time.sleep(0.1)
+            assert guide.is_visible()
+            assert hint.inner_text() == "Dekatkan wajah sampai mengisi oval"
+
+            page.get_by_role("button", name="Periksa sekarang").click()
+            page.get_by_role("heading", name="Wajah terlalu jauh").wait_for()
+            assert "is-far" in (guide.get_attribute("class") or "")
+            assert hint.inner_text() == "Terlalu jauh — mendekat ke kamera"
+            page.screenshot(path=str(tmp_path / "kiosk-far.png"))
+            assert page_errors == []
+        finally:
+            browser.close()
+
+
+def test_admin_and_kiosk_browser_flows(tmp_path: Path):
+    with _running_server(tmp_path) as base_url:
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(headless=True)
             context = browser.new_context(viewport={"width": 360, "height": 800})
@@ -228,10 +298,3 @@ def test_admin_and_kiosk_browser_flows(tmp_path: Path):
             finally:
                 context.close()
                 browser.close()
-    finally:
-        process.terminate()
-        try:
-            process.wait(timeout=10)
-        except subprocess.TimeoutExpired:
-            process.kill()
-            process.wait(timeout=10)

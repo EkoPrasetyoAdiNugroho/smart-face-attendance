@@ -27,7 +27,7 @@
       <div class="page-intro">
         <div>
           <h1 id="pageTitle">Selamat datang</h1>
-          <p class="intro-copy">Posisikan wajah di tengah kamera. Hasil absensi akan muncul di sini.</p>
+          <p class="intro-copy">Posisikan wajah di dalam oval. Hasil absensi akan muncul di sini.</p>
         </div>
         <span class="camera-state" id="cameraState">Kamera mati</span>
       </div>
@@ -44,9 +44,8 @@
           <strong id="placeholderTitle">Kamera belum dinyalakan</strong>
           <span id="placeholderCopy">Izinkan akses kamera untuk memulai absensi.</span>
         </div>
-        <svg class="rhombus-mark" viewBox="0 0 100 100" aria-hidden="true">
-          <path d="M50 4 96 50 50 96 4 50 50 4Z"/>
-        </svg>
+        <div class="face-guide" id="faceGuide" aria-hidden="true"></div>
+        <p class="guide-hint" id="guideHint">Dekatkan wajah sampai mengisi oval</p>
         <canvas id="captureCanvas" hidden></canvas>
       </div>
 
@@ -86,6 +85,7 @@
       <section class="help-panel" aria-labelledby="helpTitle">
         <h2 id="helpTitle">Agar pemeriksaan lancar</h2>
         <ul>
+          <li>Mendekat sampai wajah mengisi oval, kira-kira satu lengan dari kamera.</li>
           <li>Hadap kamera dengan pencahayaan yang cukup.</li>
           <li>Lepaskan benda yang menutupi sebagian besar wajah.</li>
           <li>Tunggu hasil sebelum meninggalkan kamera.</li>

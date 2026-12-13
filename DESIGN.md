@@ -2,7 +2,7 @@
 
 ## Arah desain
 
-Kiosk dan ruang kerja HR adalah alat operasional yang tepercaya untuk AI Connect Makassar, bukan dashboard AI generik. Pertahankan antarmuka terang, hierarki navy, aksi merah yang terukur, dan rhombus Sulapa Eppa yang statis. Gunakan kontrol native yang jelas dan jaga fokus pada tugas kehadiran.
+Kiosk dan ruang kerja HR adalah alat operasional yang tepercaya untuk AI Connect Makassar, bukan dashboard AI generik. Pertahankan antarmuka terang, hierarki navy, aksi merah yang terukur, dan oval panduan wajah pada kamera. Gunakan kontrol native yang jelas dan jaga fokus pada tugas kehadiran.
 
 ## Fondasi
 
@@ -36,7 +36,7 @@ Gunakan font sistem `"Segoe UI", "Helvetica Neue", Arial, sans-serif`; jangan me
 - Fokus keyboard terlihat dengan outline bersama setebal 3 px. Tombol, tautan, tipe input, dan label native harus dapat digunakan tanpa pointer.
 - Perubahan status dan hasil memakai live region sopan. Nama, ID, log, dan error yang tidak tepercaya dirender sebagai teks.
 - Hormati `prefers-reduced-motion`; transisi singkat dan terbatas pada warna/garis batas.
-- Rhombus tetap statis dan dekoratif. Itu bukan indikator langkah, meter liveness, atau progress bar.
+- Oval panduan wajah hanya tampil saat kamera aktif (tinggi 72% frame, rasio 3:4, area luar diredupkan). Ukurannya menandai jarak ideal: wajah mengisi oval, kira-kira satu lengan dari kamera. Warna garis hanya untuk status dan selalu disertai teks petunjuk: putih = siap, kuning = terlalu jauh, hijau = tercatat. Oval statis, bukan animasi pemindaian atau progress bar.
 
 ## Hindari
 

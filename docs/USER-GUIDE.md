@@ -3,7 +3,7 @@
 ## Karyawan — absensi
 
 1. Buka halaman kiosk `/` pada perangkat yang disetujui.
-2. Izinkan kamera. Posisikan wajah di tengah, menghadap kamera, dengan cahaya merata.
+2. Izinkan kamera. Mendekat sampai wajah mengisi oval di layar (kira-kira satu lengan dari kamera), menghadap kamera, dengan cahaya merata. Bila oval berubah kuning dan muncul "Terlalu jauh", maju sedikit lalu periksa lagi.
 3. Pilih **Periksa sekarang** atau aktifkan **Periksa otomatis**.
 4. Tunggu status hasil. Bila gagal, ikuti pesan di layar; jangan mencoba mendaftarkan wajah sendiri.
 5. Hubungi pengelola bila wajah belum dikenali atau akses kamera ditolak.

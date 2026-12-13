@@ -33,6 +33,7 @@ class DetectedFace:
     cropped_jpeg: bytes
     embedding: list[float]
     blur_score: float = 0.0
+    image_size: tuple[int, int] = (0, 0)  # (lebar, tinggi) frame asal, untuk menilai jarak wajah ke kamera
 
 
 class VisionEngine:
@@ -152,6 +153,7 @@ class VisionEngine:
                     cropped_jpeg=buf.tobytes(),
                     embedding=emb,
                     blur_score=round(blur_score, 2),
+                    image_size=(iw, ih),
                 )
             )
         return results

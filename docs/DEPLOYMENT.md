@@ -34,7 +34,7 @@ Buka `http://127.0.0.1:8000`; kiosk ada di `/`, admin di `/admin`. Mode pengujia
 
 ## Vercel
 
-Production aktif di `https://smart-face-attendance-sage.vercel.app` (project Vercel `smart-face-attendance`). Repo GitHub belum terhubung ke Vercel, jadi push **tidak** otomatis men-deploy. Deploy manual dari folder proyek:
+Production aktif di `https://smart-face-attendance-sage.vercel.app` (project Vercel `smart-face-attendance`). Project Vercel terhubung ke repo GitHub privat, jadi setiap push ke `main` otomatis men-deploy ke production; branch lain menjadi preview. Deploy manual tetap bisa dari folder proyek:
 
 ```powershell
 npx --yes vercel deploy --prod --yes

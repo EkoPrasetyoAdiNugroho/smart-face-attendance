@@ -146,22 +146,47 @@ h1 {
 .camera-frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .camera-frame.is-live video { transform: scaleX(-1); }
 
-.rhombus-mark {
+.face-guide {
   position: absolute;
-  inset: 9% 25%;
-  width: 50%;
-  height: 82%;
-  overflow: visible;
+  z-index: 1;
+  top: 45%;
+  left: 50%;
+  height: 72%;
+  aspect-ratio: 3 / 4;
+  display: none;
+  border: 3px solid rgba(255, 255, 255, 0.92);
+  border-radius: 50%;
+  /* Redupkan area di luar oval agar wajah terarah ke tengah; frame memotong sisa bayangan. */
+  box-shadow: 0 0 0 100vmax rgba(10, 31, 57, 0.4);
+  transform: translate(-50%, -50%);
   pointer-events: none;
-  opacity: 0.76;
+  transition: border-color 160ms ease;
 }
 
-.rhombus-mark path {
-  fill: none;
-  stroke: #ffffff;
-  stroke-width: 0.75;
-  vector-effect: non-scaling-stroke;
+.face-guide.is-far { border-color: #f2b85b; }
+.face-guide.is-ok { border-color: #63d19c; }
+
+.guide-hint {
+  position: absolute;
+  z-index: 2;
+  right: 16px;
+  bottom: 4%;
+  left: 16px;
+  width: fit-content;
+  display: none;
+  margin: 0 auto;
+  padding: 6px 12px;
+  color: #fff;
+  background: rgba(10, 31, 57, 0.78);
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 650;
+  text-align: center;
 }
+
+.guide-hint.is-far { color: #1b1305; background: #f2b85b; }
+.guide-hint.is-ok { color: #06281a; background: #63d19c; }
+.camera-frame.is-live .face-guide, .camera-frame.is-live .guide-hint { display: block; }
 
 .camera-placeholder {
   position: absolute;

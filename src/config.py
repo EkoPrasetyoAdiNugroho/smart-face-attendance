@@ -40,6 +40,7 @@ class AppSettings:
     face_cosine_threshold: float = 0.45
     confirm_frames: int = 2
     min_face_size: int = 48
+    min_face_ratio: float = 0.2  # tinggi wajah minimal terhadap sisi pendek frame scan; di bawahnya dianggap terlalu jauh
     min_blur_score: float = 18.0
     yunet_model_path: str = "models/face_detection_yunet_2023mar.onnx"
     sface_model_path: str = "models/face_recognition_sface_2021dec.onnx"
@@ -81,6 +82,7 @@ def _env_defaults() -> AppSettings:
         face_cosine_threshold=float(os.getenv("FACE_COSINE_THRESHOLD", "0.45")),
         confirm_frames=int(os.getenv("CONFIRM_FRAMES", "2")),
         min_face_size=int(os.getenv("MIN_FACE_SIZE", "48")),
+        min_face_ratio=float(os.getenv("MIN_FACE_RATIO", "0.2")),
         min_blur_score=float(os.getenv("MIN_BLUR_SCORE", "18.0")),
         yunet_model_path=os.getenv(
             "YUNET_MODEL_PATH", "models/face_detection_yunet_2023mar.onnx"
