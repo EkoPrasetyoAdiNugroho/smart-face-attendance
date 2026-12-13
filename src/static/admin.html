@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f6f9">
+  <meta name="description" content="Pengelolaan absensi dan karyawan AI Connect Makassar.">
+  <title>Admin — AI Connect Makassar</title>
+  <link rel="icon" type="image/png" href="/static/assets/favicon.png">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="admin-page">
+  <header class="site-header">
+    <a class="brand-lockup" href="/" aria-label="Kembali ke kiosk absensi">
+      <img class="brand-logo" src="/static/assets/ai-connect.png" alt="AI Connect">
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-product">Pengelolaan<br><strong>Smart Face Attendance</strong></span>
+    </a>
+    <div class="header-meta">
+      <span class="admin-environment">Ruang admin</span>
+      <a class="text-link" href="/">Kiosk absensi</a>
+    </div>
+  </header>
+
+  <main class="admin-shell">
+    <section class="admin-login" id="adminLogin" aria-labelledby="loginTitle">
+      <div class="login-brand">
+        <img src="/static/assets/favicon.png" alt="" aria-hidden="true">
+        <span>Area terbatas</span>
+      </div>
+      <h1 id="loginTitle">Masuk ke admin</h1>
+      <p class="login-copy">Gunakan password admin untuk mengelola karyawan dan pengaturan absensi.</p>
+      <form id="adminLoginForm" class="form-stack">
+        <label for="adminPassword">Password admin</label>
+        <input id="adminPassword" name="password" type="password" autocomplete="current-password" required>
+        <button class="button button-primary" id="adminLoginButton" type="submit">Masuk</button>
+        <p class="form-feedback" id="loginMessage" role="status" aria-live="polite"></p>
+      </form>
+      <p class="login-footnote">Tidak punya akses? Hubungi pengelola sistem.</p>
+    </section>
+
+    <section class="admin-app hidden" id="adminApp" aria-labelledby="adminTitle">
+      <div class="admin-page-heading">
+        <div>
+          <h1 id="adminTitle">Ringkasan absensi</h1>
+          <p class="admin-subtitle" id="adminDate">Memuat data hari ini...</p>
+        </div>
+        <button class="button button-secondary" id="logoutButton" type="button">Keluar</button>
+      </div>
+
+      <nav class="admin-nav" aria-label="Menu admin">
+        <button class="admin-nav-button is-current" type="button" data-view="overview" aria-current="page">Ringkasan</button>
+        <button class="admin-nav-button" type="button" data-view="employees">Karyawan <span id="employeeCount">0</span></button>
+        <button class="admin-nav-button" type="button" data-view="enroll">Daftar karyawan</button>
+        <button class="admin-nav-button" type="button" data-view="settings">Pengaturan</button>
+      </nav>
+
+      <div class="admin-content">
+        <section class="admin-view" id="view-overview" aria-labelledby="overviewHeading">
+          <h2 class="visually-hidden" id="overviewHeading">Ringkasan absensi dan riwayat</h2>
+          <div class="summary-grid">
+            <div class="summary-item"><span>Karyawan terdaftar</span><strong id="totalEmployees">—</strong></div>
+            <div class="summary-item"><span>Hadir hari ini</span><strong id="presentEmployees">—</strong></div>
+            <div class="summary-item"><span>Sinkronisasi</span><strong class="summary-status" id="syncStatus">Memeriksa</strong></div>
+          </div>
+          <section class="data-section" aria-labelledby="rosterHeading">
+            <div class="section-heading">
+              <div><h2 id="rosterHeading">Status di Google Sheet</h2><p id="rosterDate">Status kehadiran hari ini.</p></div>
+              <a class="text-link hidden" id="sheetLink" href="#" target="_blank" rel="noopener noreferrer">Buka Sheet</a>
+            </div>
+            <div class="roster-list" id="sheetRosterBox" aria-live="polite">Memuat daftar kehadiran...</div>
+          </section>
+          <section class="data-section" aria-labelledby="logsHeading">
+            <div class="section-heading"><div><h2 id="logsHeading">Riwayat terbaru</h2><p>Log absensi yang tersimpan di sistem.</p></div></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Waktu</th><th>Nama</th><th>Divisi</th><th>Status</th><th>Metode</th></tr></thead>
+                <tbody id="logsTable"><tr><td colspan="5" class="table-empty">Belum ada riwayat absensi.</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section class="admin-view hidden" id="view-employees" aria-labelledby="employeesHeading">
+          <div class="section-heading">
+            <div><h2 id="employeesHeading">Daftar karyawan</h2><p>Foto referensi digunakan untuk pemeriksaan absensi.</p></div>
+            <button class="button button-primary" type="button" data-open-view="enroll">Tambah karyawan</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Nama</th><th>ID</th><th>Divisi</th><th>Status</th><th>Aksi</th></tr></thead>
+              <tbody id="employeesTable"><tr><td colspan="5" class="table-empty">Memuat karyawan...</td></tr></tbody>
+            </table>
+          </div>
+          <div class="employee-mobile-list" id="employeesMobile"></div>
+        </section>
+
+        <section class="admin-view hidden" id="view-enroll" aria-labelledby="enrollHeading">
+          <div class="section-heading">
+            <div><h2 id="enrollHeading">Daftarkan karyawan</h2><p>Unggah satu foto wajah yang jelas dan menghadap depan.</p></div>
+          </div>
+          <form id="employeeForm" class="admin-form">
+            <div class="form-grid">
+              <label>Nama lengkap <span class="required-mark">*</span>
+                <input id="employeeNameInput" name="name" type="text" maxlength="80" autocomplete="name" required>
+              </label>
+              <label>ID karyawan <span class="optional-mark">Opsional</span>
+                <input id="employeeIdInput" name="employee_id" type="text" maxlength="32" autocomplete="off">
+              </label>
+              <label>Divisi / tab Sheet
+                <input id="employeeDepartmentInput" name="department" type="text" maxlength="40" value="IT Support">
+              </label>
+            </div>
+            <div class="photo-tools">
+              <label class="photo-picker" for="employeePhoto">
+                <input id="employeePhoto" name="photo" type="file" accept="image/jpeg,image/png" required>
+                <span class="photo-picker-title">Pilih foto wajah</span>
+                <span class="photo-picker-copy">JPG atau PNG. Foto akan diperkecil sebelum dikirim.</span>
+              </label>
+              <button class="button button-secondary" id="capturePhotoButton" type="button">Ambil dari kamera</button>
+            </div>
+            <div class="photo-preview hidden" id="photoPreview">
+              <span id="photoPreviewName"></span>
+              <button class="text-button" id="clearPhotoButton" type="button">Hapus foto</button>
+            </div>
+            <div class="capture-panel hidden" id="capturePanel">
+              <video id="captureVideo" autoplay playsinline muted aria-label="Kamera pendaftaran foto"></video>
+              <div class="capture-actions">
+                <button class="button button-primary" id="takePhotoButton" type="button">Ambil foto</button>
+                <button class="button button-secondary" id="closeCaptureButton" type="button">Tutup kamera</button>
+              </div>
+            </div>
+            <p class="form-feedback" id="employeeMessage" role="status" aria-live="polite"></p>
+            <button class="button button-primary" id="saveEmployeeButton" type="submit">Daftarkan karyawan</button>
+          </form>
+        </section>
+
+        <section class="admin-view hidden" id="view-settings" aria-labelledby="settingsHeading">
+          <div class="section-heading">
+            <div><h2 id="settingsHeading">Pengaturan sistem</h2><p>Nilai rahasia tidak ditampilkan kembali. Isi hanya bila ingin mengganti.</p></div>
+          </div>
+          <form id="settingsForm" class="admin-form">
+            <fieldset>
+              <legend>Pengenalan wajah</legend>
+              <div class="form-grid">
+                <label>Mode pengenalan
+                  <select id="cfgRecognitionMode" name="recognition_mode">
+                    <option value="hybrid_apilogy">Hybrid Apilogy</option>
+                    <option value="local">Lokal (YuNet + SFace)</option>
+                  </select>
+                </label>
+                <label>Threshold similarity (%)
+                  <input id="cfgThreshold" name="similarity_threshold" type="number" min="40" max="99">
+                </label>
+                <label>Ambang pre-filter lokal
+                  <input id="cfgCosineThreshold" name="face_cosine_threshold" type="number" min="0.3" max="0.95" step="0.01">
+                </label>
+                <label>Cooldown (detik)
+                  <input id="cfgCooldown" name="cooldown_seconds" type="number" min="5" max="3600">
+                </label>
+                <label>Frame konfirmasi
+                  <input id="cfgConfirmFrames" name="confirm_frames" type="number" min="1" max="5">
+                </label>
+              </div>
+              <label>Apilogy API key <span class="optional-mark">Opsional, untuk mengganti</span>
+                <input id="cfgApilogyKey" name="apilogy_api_key" type="password" autocomplete="new-password">
+              </label>
+              <label>Apilogy base URL
+                <input id="cfgApilogyUrl" name="apilogy_base_url" type="url" autocomplete="url">
+              </label>
+              <div class="checkbox-row">
+                <label><input id="cfgLiveness" name="enable_liveness" type="checkbox"> Aktifkan pemeriksaan liveness</label>
+                <label><input id="cfgFallback" name="allow_local_fallback" type="checkbox"> Izinkan fallback lokal jika API gagal</label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Google Sheets</legend>
+              <div class="form-grid">
+                <label>Mode sinkronisasi
+                  <select id="cfgSheetsMode" name="sheets_mode">
+                    <option value="auto">Otomatis</option>
+                    <option value="webhook">Apps Script Webhook</option>
+                    <option value="service_account">Service Account</option>
+                    <option value="local_only">CSV lokal saja</option>
+                  </select>
+                </label>
+                <label>Nama tab rekap
+                  <input id="cfgSummaryTab" name="summary_tab_name" type="text" maxlength="60">
+                </label>
+                <label>Nama tab log
+                  <input id="cfgLogTab" name="log_tab_name" type="text" maxlength="60">
+                </label>
+                <label>Google Sheet ID
+                  <input id="cfgSheetId" name="google_sheet_id" type="text" maxlength="100">
+                </label>
+                <label>Sheet GID
+                  <input id="cfgSheetGid" name="sheet_gid" type="text" maxlength="12" inputmode="numeric">
+                </label>
+                <label>Path Service Account (relatif)
+                  <input id="cfgServiceAccount" name="google_service_account_json" type="text" maxlength="200">
+                </label>
+              </div>
+              <label>Apps Script Webhook URL
+                <input id="cfgWebhookUrl" name="sheets_webhook_url" type="password" autocomplete="new-password">
+                <span class="field-help" id="webhookStatus">Nilai tersimpan tidak ditampilkan.</span>
+              </label>
+              <label>Token webhook bersama
+                <input id="cfgWebhookToken" name="sheets_webhook_token" type="password" autocomplete="new-password">
+                <span class="field-help" id="webhookTokenStatus">Atur juga Script Property `WEBHOOK_TOKEN` di Apps Script.</span>
+              </label>
+            </fieldset>
+            <div class="form-actions">
+              <button class="button button-primary" id="saveSettingsButton" type="submit">Simpan pengaturan</button>
+              <button class="button button-secondary" id="loadScriptButton" type="button">Lihat kode Apps Script</button>
+            </div>
+            <p class="form-feedback" id="settingsMessage" role="status" aria-live="polite"></p>
+          </form>
+          <details class="script-details hidden" id="scriptDetails">
+            <summary>Kode Apps Script</summary>
+            <pre id="appsScriptCode"></pre>
+          </details>
+        </section>
+      </div>
+      <p class="admin-notice" id="adminNotice" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <script src="/static/admin.js" defer></script>
+</body>
+</html>

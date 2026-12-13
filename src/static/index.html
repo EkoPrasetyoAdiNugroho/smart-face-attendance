@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fa">
+  <meta name="description" content="Kiosk absensi Smart Face Attendance untuk AI Connect Makassar.">
+  <title>Absensi — AI Connect Makassar</title>
+  <link rel="icon" type="image/png" href="/static/assets/favicon.png">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="kiosk-page">
+  <header class="site-header">
+    <a class="brand-lockup" href="/" aria-label="AI Connect Makassar, halaman absensi">
+      <img class="brand-logo" src="/static/assets/ai-connect.png" alt="AI Connect">
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-product">Absensi<br><strong>AI Connect Makassar</strong></span>
+    </a>
+    <div class="header-meta">
+      <span class="live-time" id="liveTime" aria-label="Waktu setempat">--:-- WITA</span>
+      <a class="text-link" href="/admin">Admin</a>
+    </div>
+  </header>
+
+  <main class="kiosk-layout">
+    <section class="camera-column" aria-labelledby="pageTitle">
+      <div class="page-intro">
+        <div>
+          <h1 id="pageTitle">Selamat datang</h1>
+          <p class="intro-copy">Posisikan wajah di tengah kamera. Hasil absensi akan muncul di sini.</p>
+        </div>
+        <span class="camera-state" id="cameraState">Kamera mati</span>
+      </div>
+
+      <div class="camera-frame" id="cameraFrame">
+        <video id="cameraVideo" autoplay playsinline muted aria-label="Tampilan kamera untuk absensi"></video>
+        <div class="camera-placeholder" id="cameraPlaceholder">
+          <span class="camera-symbol" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <path d="M7 17.5A3.5 3.5 0 0 1 10.5 14h5l3-4h11l3 4h5a3.5 3.5 0 0 1 3.5 3.5v17a3.5 3.5 0 0 1-3.5 3.5h-27A3.5 3.5 0 0 1 7 34.5v-17Z" stroke="currentColor" stroke-width="2"/>
+              <circle cx="24" cy="25" r="7" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          </span>
+          <strong id="placeholderTitle">Kamera belum dinyalakan</strong>
+          <span id="placeholderCopy">Izinkan akses kamera untuk memulai absensi.</span>
+        </div>
+        <svg class="rhombus-mark" viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M50 4 96 50 50 96 4 50 50 4Z"/>
+        </svg>
+        <canvas id="captureCanvas" hidden></canvas>
+      </div>
+
+      <div class="camera-actions">
+        <button class="button button-primary" id="btnCamera" type="button">Nyalakan kamera</button>
+        <button class="button button-secondary" id="btnScan" type="button" disabled>Periksa sekarang</button>
+        <label class="auto-scan-control">
+          <input id="autoScan" type="checkbox" disabled>
+          <span>Periksa otomatis</span>
+        </label>
+      </div>
+      <p class="camera-note" id="cameraNote">Kamera hanya digunakan untuk memeriksa kehadiran. Jangan tutup tab selama pemindaian.</p>
+    </section>
+
+    <aside class="result-column" aria-labelledby="resultHeading">
+      <section class="result-panel" aria-live="polite" aria-atomic="true">
+        <div class="result-heading">
+          <span class="result-icon" id="resultIcon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 8v4m0 4h.01M10.3 3.9 1.8 18.2A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <div>
+            <h2 id="resultHeading">Siap memeriksa</h2>
+          </div>
+        </div>
+        <p class="result-message" id="resultMessage">Nyalakan kamera, lalu lihat ke arah kamera.</p>
+        <div class="attendance-record hidden" id="attendanceRecord">
+          <span class="record-label">Nama</span>
+          <strong id="employeeName"></strong>
+          <span class="record-label">Divisi</span>
+          <span id="employeeDepartment"></span>
+          <span class="record-label">Waktu</span>
+          <span id="attendanceTime"></span>
+        </div>
+        <p class="sync-message hidden" id="syncMessage"></p>
+      </section>
+
+      <section class="help-panel" aria-labelledby="helpTitle">
+        <h2 id="helpTitle">Agar pemeriksaan lancar</h2>
+        <ul>
+          <li>Hadap kamera dengan pencahayaan yang cukup.</li>
+          <li>Lepaskan benda yang menutupi sebagian besar wajah.</li>
+          <li>Tunggu hasil sebelum meninggalkan kamera.</li>
+        </ul>
+      </section>
+      <footer class="page-footer">
+        <img src="/static/assets/ai-connect-white.png" alt="" aria-hidden="true">
+        <span>Smart Face Attendance</span>
+      </footer>
+    </aside>
+  </main>
+  <script src="/static/kiosk.js" defer></script>
+</body>
+</html>

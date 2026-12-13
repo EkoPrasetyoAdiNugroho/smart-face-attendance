@@ -1,0 +1,13 @@
+# Jangan upload data lokal (berisi API key di data/settings.json) & file berat yang tidak dipakai
+.env
+data/
+tests/
+docs/
+yolov8n.pt
+*.xlsx
+report.*.json
+__pycache__/
+.pytest_cache/
+.superpowers/
+.env.local
+.vercel/
