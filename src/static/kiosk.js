@@ -49,10 +49,22 @@ function setCameraState(label, live) {
   cameraFrame.classList.toggle("is-live", live);
 }
 
+const RESULT_ICON_PATHS = {
+  success: "M8.5 12.5l2.5 2.5 5-5.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z",
+  error: "M12 8v4m0 4h.01M10.3 3.9 1.8 18.2A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z",
+  notice: "M12 16v-4m0-4h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z",
+  working: "M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z",
+};
+
+function setResultIcon(kind) {
+  resultIcon.className = `result-icon result-icon-${kind}`;
+  document.getElementById("resultIconPath").setAttribute("d", RESULT_ICON_PATHS[kind] || RESULT_ICON_PATHS.notice);
+}
+
 function setResult(kind, title, message) {
   resultHeading.textContent = title;
   resultMessage.textContent = message;
-  resultIcon.className = `result-icon result-icon-${kind}`;
+  setResultIcon(kind);
   attendanceRecord.classList.add("hidden");
   syncMessage.classList.add("hidden");
 }
@@ -61,7 +73,7 @@ function showAttendance(payload) {
   const employee = payload.employee || {};
   resultHeading.textContent = "Kehadiran tercatat";
   resultMessage.textContent = payload.message || "Absensi berhasil dicatat.";
-  resultIcon.className = "result-icon result-icon-success";
+  setResultIcon("success");
   document.getElementById("employeeName").textContent = employee.name || "Karyawan";
   document.getElementById("employeeDepartment").textContent = employee.department || "Umum";
   document.getElementById("attendanceTime").textContent = new Intl.DateTimeFormat("id-ID", {

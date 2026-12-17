@@ -151,7 +151,7 @@ class GoogleSheetsClient:
         sheet_id = self.settings.google_sheet_id.strip()
         gid = getattr(self.settings, "sheet_gid", "0") or "0"
         if not sheet_id:
-            return {"ok": False, "employees": [], "error": "google_sheet_id kosong"}
+            return {"ok": False, "employees": [], "error": "Google Sheet belum dihubungkan. Isi ID Google Sheet di Pengaturan."}
 
         url = f"https://docs.google.com/spreadsheets/d/{sheet_id}/export?format=csv&gid={gid}"
         try:
