@@ -41,3 +41,7 @@ python -m pytest -q -p no:cacheprovider
 ```
 
 Tes memakai foto domain publik sebagai fixture; jangan tambahkan foto karyawan asli, file `.env`, data lokal, spreadsheet privat, atau kredensial ke Git.
+
+## Lisensi
+
+Kode proyek ini berlisensi [MIT](LICENSE). Model YuNet dan SFace di folder `models/` memakai lisensinya masing-masing (`models/YUNET-LICENSE`, `models/SFACE-LICENSE`).
