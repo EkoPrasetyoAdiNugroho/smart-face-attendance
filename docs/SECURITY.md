@@ -24,9 +24,11 @@ Dokumen ini menjelaskan kontrol yang ada dan risiko yang masih harus dikelola. I
 6. **Keterbatasan sesi.** Cookie admin stateless tidak menyediakan revocation satu sesi, MFA, audit log perubahan, atau lockout global. Gunakan password acak unik, HTTPS dan kontrol akses infrastruktur.
 7. **Kepatuhan.** Pemilik harus menilai dasar pemrosesan, pemberitahuan, persetujuan, retensi dan hak subjek data sesuai peraturan yang berlaku.
 
-### Tindakan wajib sebelum penggunaan produksi
+### Riwayat insiden dan tindakan untuk deployment baru
 
-Kredensial Apilogy dan URL Apps Script pernah muncul di output terminal selama pengerjaan terdahulu, dan versi production sebelum 13 Desember 2026 membuka `/api/settings` serta `/api/employees` tanpa login sehingga URL webhook Apps Script sempat terbaca publik. Anggap kredensial itu sudah terpapar: rotasi API key Apilogy, buat URL deployment Apps Script baru, isi Script Property `WEBHOOK_TOKEN` dengan nilai yang sama seperti `SHEETS_WEBHOOK_TOKEN`, dan perbarui konfigurasi aplikasi. Versi aman sudah dideploy dengan `ADMIN_PASSWORD` acak; deploy itu menutup endpoint admin tetapi tidak merotasi kredensial lama.
+Pada deployment demo, kredensial Apilogy dan URL Apps Script pernah muncul di output terminal selama pengerjaan, dan versi sebelum 13 Desember 2026 membuka `/api/settings` serta `/api/employees` tanpa login. Penanganan yang sudah dilakukan: endpoint admin ditutup dengan `ADMIN_PASSWORD` acak (13 Desember 2026), API key Apilogy dirotasi, serta `SHEETS_WEBHOOK_TOKEN` diganti dan Apps Script diperbarui ke versi yang menolak request tanpa token (17 Desember 2026).
+
+Untuk deployment baru: gunakan kredensial milik sendiri, isi Script Property `WEBHOOK_TOKEN` dengan nilai yang sama seperti `SHEETS_WEBHOOK_TOKEN`, lalu pastikan `GET <URL Web App>?action=ping` tanpa token menjawab `unauthorized`.
 
 ## Penanganan insiden
 
