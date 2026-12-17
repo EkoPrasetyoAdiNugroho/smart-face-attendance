@@ -148,12 +148,15 @@ Semua endpoint admin selain login/session/logout memerlukan cookie sesi atau tok
 
 ## 7. Setup Google Sheets (Apps Script)
 
-1. Buka Google Sheet, lalu **Extensions > Apps Script**.
+1. Buka Google Sheet, lalu **Extensions > Apps Script**. Format tab rekap ("Daftar Hadir" di I4, "Tanggal" di I5) dijelaskan di [DEPLOYMENT.md](DEPLOYMENT.md#google-sheet).
 2. Ganti seluruh kode dengan isi `scripts/google_apps_script.gs`, lalu Save.
-3. Pemasangan pertama: **Deploy > New deployment > Web app**, Execute as **Me**, Who has access **Anyone**, lalu Deploy dan salin URL ke `SHEETS_WEBHOOK_URL`.
-4. Update kode: **Deploy > Manage deployments > Edit > Version: New version > Deploy**. URL tetap sama.
+3. **Project Settings > Script Properties**: tambah `WEBHOOK_TOKEN` berisi teks acak panjang, lalu isi nilai yang sama ke `SHEETS_WEBHOOK_TOKEN`. Tanpa token, siapa pun yang tahu URL bisa membaca foto karyawan dan menulis ke Sheet.
+4. Pemasangan pertama: **Deploy > New deployment > Web app**, Execute as **Me**, Who has access **Anyone**, lalu Deploy dan salin URL ke `SHEETS_WEBHOOK_URL`.
+5. Update kode: **Deploy > Manage deployments > Edit > Version: New version > Deploy**. URL tetap sama.
 
 Aplikasi mengecek versi script (`GET ?action=ping`) sebelum menyimpan karyawan ke Sheet. Script lama akan ditolak dengan pesan "Apps Script belum diperbarui", bukan menulis data yang salah.
+
+API key Apilogy (Key-Auth, dengan langganan BigVision FR API) dijelaskan langkah demi langkah di [DEPLOYMENT.md](DEPLOYMENT.md#apilogy).
 
 ## 8. Menjalankan & deploy
 
@@ -165,11 +168,11 @@ python main.py          # http://127.0.0.1:8000
 python -m pytest -q
 ```
 
-Vercel (project `smart-face-attendance`):
+Vercel (project milikmu sendiri):
 
 ```powershell
 npx vercel login
-npx vercel link --project smart-face-attendance
+npx vercel link
 npx vercel env add EMPLOYEE_STORE production    # isi: sheets (ulangi untuk variabel lain di bagian 6)
 npx vercel deploy --prod
 ```
@@ -195,9 +198,10 @@ npx vercel deploy --prod
 
 | Gejala | Penyebab & solusi |
 |---|---|
-| "Apps Script belum diperbarui" saat daftar karyawan | Deploy versi baru Apps Script (bagian 7 langkah 4). |
+| "Apps Script belum diperbarui" saat daftar karyawan | Deploy versi baru Apps Script (bagian 7 langkah 5). |
 | Daftar karyawan kosong di Vercel | Tab `Karyawan` kosong, atau Apps Script versi lama. |
 | "API Key Apilogy belum diisi" | Isi `APILOGY_API_KEY` di Vercel, lalu redeploy. |
+| Apilogy menjawab `401 Unauthorized` | Key bukan dari tab **Key-Auth**, sudah dicabut, atau aplikasinya belum subscribe **BigVision FR API**. Lihat [DEPLOYMENT.md](DEPLOYMENT.md#apilogy). |
 | "image face not detected" dari Apilogy | Wajah terlalu kecil atau terpotong. Mundur sedikit, pastikan cahaya cukup. |
 | Selalu "DITOLAK" (spoof) | Pencahayaan terlalu gelap atau backlight. Jangan memakai foto/layar. |
 | Sheet tidak terisi | Cek `SHEETS_WEBHOOK_URL`, akses Web App = Anyone, dan nama karyawan di header `Daftar Hadir`. |
@@ -211,4 +215,4 @@ npx vercel deploy --prod
 - Cookie admin bersifat stateless, berlaku 8 jam; batas percobaan login dan scan juga lokal per instance.
 - Integrasi pihak ketiga, kualitas model, pencahayaan, variasi kamera, dan pengaturan Sheet memengaruhi hasil.
 - Satu wajah per frame; bila ada beberapa wajah, detektor memilih wajah dengan skor area × confidence tertinggi.
-- Production di URL di atas otomatis diperbarui setiap push ke branch `main` di repo GitHub privat yang terhubung ke Vercel.
+- Demo production di URL di atas otomatis diperbarui setiap push ke branch `main` repo ini. Fork milikmu men-deploy ke project Vercel milikmu sendiri.
